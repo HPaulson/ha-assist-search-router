@@ -43,7 +43,7 @@ jobs:
           cd custom_components/assist_search_router
           zip -qr "$RUNNER_TEMP/package/assist_search_router.zip" . -x '*/__pycache__/*' '*.pyc'
           python -m zipfile -t "$RUNNER_TEMP/package/assist_search_router.zip"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: release-asset
           path: ${{ runner.temp }}/package/assist_search_router.zip
@@ -56,7 +56,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: release-asset
           path: release
