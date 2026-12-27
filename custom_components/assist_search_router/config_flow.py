@@ -10,7 +10,6 @@ from homeassistant.helpers.selector import EntitySelector, EntitySelectorConfig,
 from .const import (
     CONF_FREE_PROJECT,
     CONF_GEMINI_AGENT,
-    CONF_MONTHLY_LIMIT,
     CONF_SEARCH_URL,
     DOMAIN,
 )
@@ -50,9 +49,6 @@ def schema(v):
                 CONF_SEARCH_URL, description={"suggested_value": v.get(CONF_SEARCH_URL)}
             ): TextSelector(),
             vol.Required(CONF_FREE_PROJECT, default=v.get(CONF_FREE_PROJECT, False)): bool,
-            vol.Required(CONF_MONTHLY_LIMIT, default=v.get(CONF_MONTHLY_LIMIT, 100)): vol.All(
-                vol.Coerce(int), vol.Range(min=0, max=10000)
-            ),
         }
     )
 

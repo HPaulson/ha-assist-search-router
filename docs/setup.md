@@ -9,9 +9,8 @@
 
 ## Install
 
-1. Copy `custom_components/assist_search_router` from this project to
-   `/config/custom_components/assist_search_router`.
-2. Restart Home Assistant.
+1. In HACS, add this repository as a custom repository of type **Integration**.
+2. Download **Assist Search Router** and restart Home Assistant.
 3. Configure the Gemini agent as described below.
 4. Open **Settings → Devices & services → Add integration** and select
    **Assist Search Router**.
@@ -39,7 +38,6 @@ change these options after setup.
 | Gemini backup conversation agent | Select the Google Gemini agent with device control disabled. Fallback is unavailable without an agent. |
 | Search server base URL | Optional HTTP or HTTPS SearXNG base URL, such as `http://searxng:8080`. Do not include credentials, a query or a fragment. Leave blank for Bing and Google News RSS. |
 | I confirm billing is disabled for this Gemini project | Required for fallback. This is a confirmation, not a billing check. |
-| Monthly Gemini request limit | 0–10,000 reservations per UTC calendar month. The default is 100. Set to 0 to disable fallback. |
 
 ### Use SearXNG
 
@@ -67,9 +65,8 @@ A successful response contains a `results` array. Use your own host and port.
 
 ## Select the conversation agent
 
-Open **Settings → Voice assistants**, edit your assistant, select **Local Voice
-Router** as the conversation agent and enable **Prefer handling commands
-locally**. Keep your existing speech-to-text and text-to-speech settings.
+Open **Settings → Voice assistants**, edit your assistant, select **Assist Search
+Router** as the conversation agent and enable **Prefer handling commands locally**. Keep your existing speech-to-text and text-to-speech settings.
 
 If you use the third-party Assist Canonicalizer integration, you can select
 **Assist Search Router** as its fallback instead. Select **Assist Canonicalizer**

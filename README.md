@@ -23,8 +23,6 @@ integration.
 - For questions that need current information, the router can search with
   SearXNG or Bing and Google News RSS, then send the results to Gemini.
 - Other questions can go straight to Gemini.
-- The router counts Gemini requests against a monthly limit of 100 by default.
-  Failed requests count too.
 
 The router suppresses spoken acknowledgments for routine actions it handles.
 Assist may still speak when it handles a command before the router runs.
@@ -44,8 +42,8 @@ Assist may still speak when it handles a command before the router runs.
    Google Search disabled.
 2. Open **Settings → Devices & services → Add integration**, search for
    **Assist Search Router**, and select the Gemini conversation agent.
-3. Confirm the Google project's billing status and set the monthly request
-   limit. Optionally enter a SearXNG URL.
+3. Confirm billing is disabled for the Google project. Optionally enter a
+   SearXNG URL.
 4. In **Settings → Voice assistants**, select **Assist Search Router** as the
    conversation agent and enable **Prefer handling commands locally**.
 
