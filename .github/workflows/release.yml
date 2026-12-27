@@ -1,0 +1,74 @@
+name: Publish release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Verify release tag
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF_NAME" == v1 ]]; then
+            echo "RELEASE_VERSION=1.0.0" >> "$GITHUB_ENV"
+          elif [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "RELEASE_VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          else
+            exit 1
+          fi
+          git fetch origin main --no-tags
+          git merge-base --is-ancestor HEAD origin/main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: python -m pip install -r requirements_test.txt
+      - name: Validate and package
+        run: |
+          python tools/check_release.py
+          python -c 'import json, os; assert json.load(open("custom_components/assist_search_router/manifest.json"))["version"] == os.environ["RELEASE_VERSION"]'
+          python -m pytest -q
+          mkdir -p "$RUNNER_TEMP/package"
+          cd custom_components/assist_search_router
+          zip -qr "$RUNNER_TEMP/package/assist_search_router.zip" . -x '*/__pycache__/*' '*.pyc'
+          python -m zipfile -t "$RUNNER_TEMP/package/assist_search_router.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-asset
+          path: ${{ runner.temp }}/package/assist_search_router.zip
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-asset
+          path: release
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" release/assist_search_router.zip --clobber
+          elif [[ "$GITHUB_REF_NAME" == v1 ]]; then
+            gh release create "$GITHUB_REF_NAME" release/assist_search_router.zip --verify-tag --title "Assist Search Router v1" --notes "First stable release. See the README for setup."
+          else
+            gh release create "$GITHUB_REF_NAME" release/assist_search_router.zip --verify-tag --title "Assist Search Router $GITHUB_REF_NAME" --generate-notes
+          fi

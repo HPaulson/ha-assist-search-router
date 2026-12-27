@@ -1,0 +1,23 @@
+name: Bug report
+description: Report a problem with Assist Search Router.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Integration version
+    validations:
+      required: true
+  - type: input
+    id: ha
+    attributes:
+      label: Home Assistant version
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What happened?
+      description: Include steps and relevant logs. Remove API keys, private URLs and personal information.
+    validations:
+      required: true

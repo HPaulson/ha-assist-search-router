@@ -1,0 +1,16 @@
+{
+  "domain": "assist_search_router",
+  "name": "Assist Search Router",
+  "codeowners": [
+    "@HPaulson"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "conversation"
+  ],
+  "documentation": "https://github.com/HPaulson/ha-assist-search-router",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/HPaulson/ha-assist-search-router/issues",
+  "version": "1.0.0"
+}

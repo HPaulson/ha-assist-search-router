@@ -1,0 +1,38 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Assist Search Router",
+        "description": "Select a Gemini backup agent and review the search and request-limit settings.",
+        "data": {
+          "gemini_agent": "Gemini backup conversation agent",
+          "search_url": "Search server base URL",
+          "free_project": "I confirm billing is disabled for this Gemini project",
+          "monthly_limit": "Monthly Gemini request limit"
+        }
+      }
+    },
+    "error": {
+      "search_url": "Enter a valid search server URL without credentials or query parameters."
+    },
+    "abort": {
+      "already_configured": "Assist Search Router is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Assist Search Router",
+        "data": {
+          "gemini_agent": "Gemini backup conversation agent",
+          "search_url": "Search server base URL",
+          "free_project": "I confirm billing is disabled for this Gemini project",
+          "monthly_limit": "Monthly Gemini request limit"
+        }
+      }
+    },
+    "error": {
+      "search_url": "Enter a valid search server URL without credentials or query parameters."
+    }
+  }
+}
