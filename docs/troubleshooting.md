@@ -11,11 +11,10 @@ for setup errors.
 
 - Select the router in the assistant's conversation agent setting, or set it
   as the fallback in Assist Canonicalizer.
-- Check the router's options. A Gemini agent, billing confirmation and a
-  nonzero monthly limit are required.
+- Check the router's options. A Gemini agent and billing confirmation are
+  required.
 - Check that the selected Google Gemini agent has no device-control tools.
 - Check the Home Assistant log and Google AI Studio for quota or API errors.
-  Failed cloud calls count against the monthly limit.
 
 ## Current answers are out of date
 

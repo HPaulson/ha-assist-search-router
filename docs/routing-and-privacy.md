@@ -10,9 +10,8 @@
    local results and most local errors. It may treat a missing target as a
    public question when the text looks like a question and does not look like
    a device request.
-4. For eligible fallback requests, the router checks its configuration and
-   reserves one request in its monthly counter. It searches when the text
-   appears to need public information, then calls Gemini.
+4. For eligible fallback requests, the router checks its configuration,
+   searches when the text appears to need public information, then calls Gemini.
 
 The router suppresses speech for a set of successful routine actions it handles
 itself. A command completed by the pipeline's native fast path never reaches
@@ -46,14 +45,3 @@ Requests matching the router's personal-word or action patterns skip search,
 but eligible requests can still go to Gemini. Avoid sensitive input when cloud
 fallback is enabled. Review the privacy policies of your search engines and
 Google. See [Google's Gemini terms](https://ai.google.dev/gemini-api/terms).
-
-## Request limit
-
-The counter is stored in Home Assistant and resets at the start of each UTC
-month. Reservations are saved before the cloud call, including calls that
-subsequently fail. When the limit is reached, the router returns a limit
-message. If it cannot save the reservation, it does not call Gemini.
-
-The limit does not cover other clients, provider retries, tokens or dollar
-spend. The billing confirmation does not query Google. Use Google project
-billing controls and monitor usage separately.

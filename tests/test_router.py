@@ -1,6 +1,5 @@
-"""Tests for local-first routing and the persistent request guard."""
+"""Tests for local-first routing and Gemini fallback."""
 
-import asyncio
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
@@ -11,7 +10,6 @@ from custom_components.assist_search_router import conversation as router
 from custom_components.assist_search_router.const import (
     CONF_FREE_PROJECT,
     CONF_GEMINI_AGENT,
-    CONF_MONTHLY_LIMIT,
 )
 
 
@@ -54,29 +52,6 @@ def test_search_detection():
     assert router.needs_search("Explain plate tectonics")
 
 
-async def test_guard_serializes_and_persists(monkeypatch):
-    store = MagicMock()
-    state = {}
-
-    async def load():
-        return state.copy()
-
-    async def save(data):
-        await asyncio.sleep(0)
-        state.update(data)
-
-    store.async_load = load
-    store.async_save = save
-    monkeypatch.setattr(router, "Store", lambda *args: store)
-    guard = router.MonthlyGuard(None, "entry")
-    assert sum(await asyncio.gather(*(guard.reserve(3) for _ in range(10)))) == 3
-    assert state["count"] == 3
-    assert not await guard.reserve(0)
-    state.update(month="2000-01", count=300)
-    assert await guard.reserve(3)
-    assert state["count"] == 1
-
-
 async def test_local_actions_never_call_cloud(monkeypatch):
     local = result()
     converse = AsyncMock(return_value=local)
@@ -104,7 +79,7 @@ async def test_cloud_requires_free_opt_in(monkeypatch):
     entry = SimpleNamespace(
         entry_id="entry",
         data={},
-        options={CONF_GEMINI_AGENT: "conversation.gemini", CONF_MONTHLY_LIMIT: 5},
+        options={CONF_GEMINI_AGENT: "conversation.gemini"},
     )
     entity = router.AssistSearchRouter(MagicMock(), entry)
     entity.hass = MagicMock()
@@ -123,7 +98,7 @@ async def test_cloud_requires_free_opt_in(monkeypatch):
     assert converse.await_count == 2
 
 
-async def test_search_routes_with_evidence_and_reservation(monkeypatch):
+async def test_search_routes_with_evidence(monkeypatch):
     local = result(intent.IntentResponseErrorCode.NO_INTENT_MATCH)
     cloud = result()
     converse = AsyncMock(side_effect=[local, cloud])
@@ -152,12 +127,11 @@ async def test_search_routes_with_evidence_and_reservation(monkeypatch):
         options={
             CONF_FREE_PROJECT: True,
             CONF_GEMINI_AGENT: "conversation.gemini",
-            CONF_MONTHLY_LIMIT: 2,
+            "monthly_limit": 0,  # Legacy options no longer block fallback.
         },
     )
     entity = router.AssistSearchRouter(MagicMock(), entry)
     entity.hass = MagicMock()
-    entity.guard.reserve = AsyncMock(return_value=True)
     user = SimpleNamespace(
         text="When do the Eagles play?",
         context=MagicMock(),
@@ -167,7 +141,6 @@ async def test_search_routes_with_evidence_and_reservation(monkeypatch):
         conversation_id="session",
     )
     assert await entity.async_process(user) is cloud
-    entity.guard.reserve.assert_awaited_once_with(2)
     search.assert_awaited_once()
     assert converse.await_args.kwargs["agent_id"] == "conversation.gemini"
     assert "Friday" in converse.await_args.args[1]
@@ -215,14 +188,6 @@ async def test_only_successful_routine_actions_are_silent(monkeypatch):
     )
     assert await entity.async_process(user) is action
     assert action.response.speech["plain"]["speech"] == ""
-
-
-def test_counter_uses_router_storage(monkeypatch):
-    store = MagicMock()
-    monkeypatch.setattr(router, "Store", store)
-    entry = SimpleNamespace(entry_id="new", data={}, options={})
-    router.AssistSearchRouter(MagicMock(), entry)
-    assert store.call_args.args[2] == "assist_search_router.router.new"
 
 
 async def test_unmatched_action_does_not_call_gemini(monkeypatch):

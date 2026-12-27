@@ -2,10 +2,9 @@
 
 from __future__ import annotations
 
-import asyncio
 import logging
 import re
-from datetime import UTC, datetime
+from datetime import datetime
 from typing import Literal
 
 from homeassistant.components import conversation
@@ -14,15 +13,12 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import intent
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
-from homeassistant.helpers.storage import Store
 
 from . import search, web_evidence
 from .const import (
     CONF_FREE_PROJECT,
     CONF_GEMINI_AGENT,
-    CONF_MONTHLY_LIMIT,
     CONF_SEARCH_URL,
-    DOMAIN,
 )
 
 _LOGGER = logging.getLogger(__name__)
@@ -92,24 +88,6 @@ def is_unmatched(result, text=""):
     )
 
 
-class MonthlyGuard:
-    def __init__(self, hass, entry_id):
-        self.store = Store(hass, 1, entry_id)
-        self.lock = asyncio.Lock()
-
-    async def reserve(self, limit):
-        if limit <= 0:
-            return False
-        async with self.lock:
-            month = datetime.now(UTC).strftime("%Y-%m")
-            data = await self.store.async_load() or {}
-            count = data.get("count", 0) if data.get("month") == month else 0
-            if not isinstance(count, int) or count < 0 or count >= limit:
-                return False
-            await self.store.async_save({"month": month, "count": count + 1})
-            return True
-
-
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddConfigEntryEntitiesCallback
 ):
@@ -124,7 +102,6 @@ class AssistSearchRouter(conversation.ConversationEntity):
     def __init__(self, hass, entry):
         self._attr_unique_id = f"{entry.entry_id}_router"
         self.entry = entry
-        self.guard = MonthlyGuard(hass, f"{DOMAIN}.router.{entry.entry_id}")
 
     @property
     def supported_languages(self) -> list[str] | Literal["*"]:
@@ -173,17 +150,6 @@ class AssistSearchRouter(conversation.ConversationEntity):
             or (agent.supported_features or 0) & conversation.ConversationEntityFeature.CONTROL
         ):
             return local
-        try:
-            allowed = await self.guard.reserve(options.get(CONF_MONTHLY_LIMIT, 100))
-        except (OSError, ValueError):
-            _LOGGER.exception("Could not save request reservation")
-            allowed = False
-        if not allowed:
-            response = intent.IntentResponse(language=user_input.language)
-            response.async_set_speech("The monthly backup limit has been reached.")
-            return conversation.ConversationResult(
-                response=response, conversation_id=user_input.conversation_id
-            )
         text = user_input.text
         prompt = (
             "Current date: "
