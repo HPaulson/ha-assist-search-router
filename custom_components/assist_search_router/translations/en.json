@@ -7,12 +7,15 @@
         "data": {
           "gemini_agent": "Gemini backup conversation agent",
           "search_url": "Search server base URL",
-          "free_project": "I confirm billing is disabled for this Gemini project"
+          "free_project": "I confirm billing is disabled for this Gemini project",
+          "playback_device": "Playback command source device (optional)",
+          "playback_player": "Playback target player (optional)"
         }
       }
     },
     "error": {
-      "search_url": "Enter a valid search server URL without credentials or query parameters."
+      "search_url": "Enter a valid search server URL without credentials or query parameters.",
+      "playback_pair": "Select both a source device and a target player, or neither."
     },
     "abort": {
       "already_configured": "Assist Search Router is already configured."
@@ -25,12 +28,15 @@
         "data": {
           "gemini_agent": "Gemini backup conversation agent",
           "search_url": "Search server base URL",
-          "free_project": "I confirm billing is disabled for this Gemini project"
+          "free_project": "I confirm billing is disabled for this Gemini project",
+          "playback_device": "Playback command source device (optional)",
+          "playback_player": "Playback target player (optional)"
         }
       }
     },
     "error": {
-      "search_url": "Enter a valid search server URL without credentials or query parameters."
+      "search_url": "Enter a valid search server URL without credentials or query parameters.",
+      "playback_pair": "Select both a source device and a target player, or neither."
     }
   }
 }

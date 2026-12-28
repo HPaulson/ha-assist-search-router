@@ -5,11 +5,19 @@ from urllib.parse import urlsplit
 import voluptuous as vol
 from homeassistant.config_entries import ConfigFlow, OptionsFlow
 from homeassistant.core import callback
-from homeassistant.helpers.selector import EntitySelector, EntitySelectorConfig, TextSelector
+from homeassistant.helpers.selector import (
+    DeviceSelector,
+    DeviceSelectorConfig,
+    EntitySelector,
+    EntitySelectorConfig,
+    TextSelector,
+)
 
 from .const import (
     CONF_FREE_PROJECT,
     CONF_GEMINI_AGENT,
+    CONF_PLAYBACK_DEVICE,
+    CONF_PLAYBACK_PLAYER,
     CONF_SEARCH_URL,
     DOMAIN,
 )
@@ -35,6 +43,10 @@ def valid_url(value):
         return False
 
 
+def valid_playback_pair(values):
+    return bool(values.get(CONF_PLAYBACK_DEVICE)) == bool(values.get(CONF_PLAYBACK_PLAYER))
+
+
 def schema(v):
     return vol.Schema(
         {
@@ -48,6 +60,12 @@ def schema(v):
             vol.Optional(
                 CONF_SEARCH_URL, description={"suggested_value": v.get(CONF_SEARCH_URL)}
             ): TextSelector(),
+            vol.Optional(
+                CONF_PLAYBACK_DEVICE, description={"suggested_value": v.get(CONF_PLAYBACK_DEVICE)}
+            ): DeviceSelector(DeviceSelectorConfig()),
+            vol.Optional(
+                CONF_PLAYBACK_PLAYER, description={"suggested_value": v.get(CONF_PLAYBACK_PLAYER)}
+            ): EntitySelector(EntitySelectorConfig(domain="media_player")),
             vol.Required(CONF_FREE_PROJECT, default=v.get(CONF_FREE_PROJECT, False)): bool,
         }
     )
@@ -64,6 +82,8 @@ class RouterFlow(ConfigFlow, domain=DOMAIN):
         if user_input is not None:
             if not valid_url(user_input.get(CONF_SEARCH_URL, "")):
                 errors[CONF_SEARCH_URL] = "search_url"
+            elif not valid_playback_pair(user_input):
+                errors["base"] = "playback_pair"
             else:
                 return self.async_create_entry(
                     title="Assist Search Router", data={}, options=user_input
@@ -86,6 +106,8 @@ class RouterOptions(OptionsFlow):
         if user_input is not None:
             if not valid_url(user_input.get(CONF_SEARCH_URL, "")):
                 errors[CONF_SEARCH_URL] = "search_url"
+            elif not valid_playback_pair(user_input):
+                errors["base"] = "playback_pair"
             else:
                 return self.async_create_entry(data=user_input)
         return self.async_show_form(

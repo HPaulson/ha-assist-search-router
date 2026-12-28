@@ -13,6 +13,37 @@
 4. For eligible fallback requests, the router checks its configuration,
    searches when the text appears to need public information, then calls Gemini.
 
+The router asks Gemini to return a special silence marker for clearly
+unintelligible speech or accidental activation. The router removes the marker
+and returns empty speech, so Assist can skip text to speech. Standalone stop
+and shut up requests also return without speech when they reach the router.
+Recognized commands such as stopping music still run locally.
+
+Gemini uses a separate chat session so its streamed text cannot reach the
+satellite before the router checks the reply. Follow-up requests keep the same
+Gemini session while the Assist conversation is active. Classification is
+best effort and still requires a Gemini request for ambiguous speech.
+
+For English, the router skips clear background narration before calling Gemini.
+Other transcripts go to Gemini for classification, including instructions and
+short requests without question marks. The model is instructed to ignore
+overheard conversation and singing unless there is a request for the assistant.
+Transcription alone cannot reliably distinguish lyrics or conversation from a
+spoken question, so some false activations and missed requests remain possible.
+
+Gemini errors, including errors returned as spoken text by the HA integration,
+and timeouts end silently. Search runs for explicit lookups and requests that
+appear to need current information. Search has a six-second budget and Gemini
+has a 15-second budget. A search timeout still allows a question to reach Gemini.
+
+An optional playback source device and target media player let the router handle
+standalone pause, resume, and next-track commands without spoken confirmation.
+Disable **Prefer handling commands locally** for the pipeline when the router
+must receive those commands. The router still tries HA's local agent first for
+other commands. Playback is limited to the configured source device and its
+children. Wake confidence is not part of the conversation input, so it is not
+used for filtering.
+
 The router suppresses speech for a set of successful routine actions it handles
 itself. A command completed by the pipeline's native fast path never reaches
 that code. Spoken feedback depends on the pipeline and satellite.

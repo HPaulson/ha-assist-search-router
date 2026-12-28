@@ -9,11 +9,14 @@
 
 ## Install
 
-1. In HACS, add this repository as a custom repository of type **Integration**.
-2. Download **Assist Search Router** and restart Home Assistant.
-3. Configure the Gemini agent as described below.
-4. Open **Settings → Devices & services → Add integration** and select
-   **Assist Search Router**.
+On recent Home Assistant versions, open **Settings → Marketplace → Add from
+link** and enter `https://github.com/HPaulson/ha-assist-search-router`. Choose
+**Integration** if asked, install **Assist Search Router**, and restart Home
+Assistant when prompted.
+
+For older installations, add the repository under **HACS → Custom repositories**
+as an **Integration**, download it and restart. Then open **Settings → Devices
+& services → Add integration** and select **Assist Search Router**.
 
 ## Configure Gemini
 
@@ -38,6 +41,8 @@ change these options after setup.
 | Gemini backup conversation agent | Select the Google Gemini agent with device control disabled. Fallback is unavailable without an agent. |
 | Search server base URL | Optional HTTP or HTTPS SearXNG base URL, such as `http://searxng:8080`. Do not include credentials, a query or a fragment. Leave blank for Bing and Google News RSS. |
 | I confirm billing is disabled for this Gemini project | Required for fallback. This is a confirmation, not a billing check. |
+| Playback command source device (optional) | Voice device whose standalone playback commands the router should handle. |
+| Playback target player (optional) | Media player to control for that device. Select both playback options or leave both blank. |
 
 ### Use SearXNG
 
@@ -66,13 +71,26 @@ A successful response contains a `results` array. Use your own host and port.
 ## Select the conversation agent
 
 Open **Settings → Voice assistants**, edit your assistant, select **Assist Search
-Router** as the conversation agent and enable **Prefer handling commands locally**. Keep your existing speech-to-text and text-to-speech settings.
+Router** as the conversation agent. Keep your existing speech-to-text and
+text-to-speech settings.
+
+Enable **Prefer handling commands locally** for the native fast path. Turn it
+off if you want the router to suppress spoken confirmations for routine
+actions. The router still tries Home Assistant locally before using Gemini.
 
 If you use the third-party Assist Canonicalizer integration, you can select
 **Assist Search Router** as its fallback instead. Select **Assist Canonicalizer**
 as the pipeline's conversation agent and keep **Prefer handling commands
 locally** on. Canonicalizer then has a chance to match requests that native
 Assist did not handle.
+
+## Quiet playback commands
+
+To silence standalone pause, resume and next-track commands from a particular
+voice device, select both the source device and its target player in the
+router's options. The pipeline must use the router and have **Prefer handling
+commands locally** turned off. Test from the voice device itself, since text
+requests do not identify a source device.
 
 Try a known device command, a public question and a question about a recent
 event. See [Troubleshooting](troubleshooting.md) if a request fails.
