@@ -7,7 +7,6 @@ import pytest
 
 from homeassistant.components import conversation as ha_conversation
 from homeassistant.helpers import intent
-
 from custom_components.assist_search_router import conversation as router
 from custom_components.assist_search_router.const import (
     CONF_FREE_PROJECT,
@@ -302,7 +301,8 @@ def test_playback_commands(text, service):
 
 async def test_playback_runs_only_for_configured_source(monkeypatch):
     from custom_components.assist_search_router.const import (
-        CONF_PLAYBACK_DEVICE, CONF_PLAYBACK_PLAYER,
+        CONF_PLAYBACK_DEVICE,
+        CONF_PLAYBACK_PLAYER,
     )
 
     entry = SimpleNamespace(entry_id="entry", data={}, options={
