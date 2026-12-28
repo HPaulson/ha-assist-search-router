@@ -253,14 +253,19 @@ def cloud_router(monkeypatch, cloud_result):
     )
     monkeypatch.setattr(router.web_evidence, "enriched_context", AsyncMock(return_value="[]"))
     entry = SimpleNamespace(
-        entry_id="entry", data={},
+        entry_id="entry",
+        data={},
         options={CONF_FREE_PROJECT: True, CONF_GEMINI_AGENT: "conversation.gemini"},
     )
     entity = router.AssistSearchRouter(MagicMock(), entry)
     entity.hass = MagicMock()
     user = SimpleNamespace(
-        text="What is the capital of Mexico?", context=MagicMock(), language="en",
-        device_id=None, satellite_id=None, conversation_id=None,
+        text="What is the capital of Mexico?",
+        context=MagicMock(),
+        language="en",
+        device_id=None,
+        satellite_id=None,
+        conversation_id=None,
     )
     return entity, user, converse
 
@@ -292,8 +297,12 @@ async def test_background_conversation_never_calls_cloud(monkeypatch):
 
 @pytest.mark.parametrize(
     ("text", "service"),
-    [("Pause music.", "media_pause"), ("Resume playback", "media_play"),
-     ("Skip this song", "media_next_track"), ("Play jazz", None)],
+    [
+        ("Pause music.", "media_pause"),
+        ("Resume playback", "media_play"),
+        ("Skip this song", "media_next_track"),
+        ("Play jazz", None),
+    ],
 )
 def test_playback_commands(text, service):
     assert router.playback_service(text) == service
@@ -305,24 +314,42 @@ async def test_playback_runs_only_for_configured_source(monkeypatch):
         CONF_PLAYBACK_PLAYER,
     )
 
-    entry = SimpleNamespace(entry_id="entry", data={}, options={
-        CONF_PLAYBACK_DEVICE: "show", CONF_PLAYBACK_PLAYER: "media_player.show",
-    })
+    entry = SimpleNamespace(
+        entry_id="entry",
+        data={},
+        options={
+            CONF_PLAYBACK_DEVICE: "show",
+            CONF_PLAYBACK_PLAYER: "media_player.show",
+        },
+    )
     entity = router.AssistSearchRouter(MagicMock(), entry)
     entity.hass = MagicMock()
     entity.hass.services.async_call = AsyncMock()
-    monkeypatch.setattr(router.dr, "async_get", lambda _: MagicMock(
-        async_get=MagicMock(return_value=SimpleNamespace(via_device_id="show"))
-    ))
+    monkeypatch.setattr(
+        router.dr,
+        "async_get",
+        lambda _: MagicMock(
+            async_get=MagicMock(return_value=SimpleNamespace(via_device_id="show"))
+        ),
+    )
     converse = AsyncMock(return_value=result())
     monkeypatch.setattr(router.conversation, "async_converse", converse)
-    user = SimpleNamespace(text="Pause", context=MagicMock(), language="en",
-                           device_id="satellite", satellite_id=None, conversation_id=None)
+    user = SimpleNamespace(
+        text="Pause",
+        context=MagicMock(),
+        language="en",
+        device_id="satellite",
+        satellite_id=None,
+        conversation_id=None,
+    )
     answer = await entity.async_process(user)
     assert answer.response.speech["plain"]["speech"] == ""
     entity.hass.services.async_call.assert_awaited_once_with(
-        "media_player", "media_pause", {"entity_id": "media_player.show"},
-        blocking=True, context=user.context,
+        "media_player",
+        "media_pause",
+        {"entity_id": "media_player.show"},
+        blocking=True,
+        context=user.context,
     )
     converse.assert_not_awaited()
     user.device_id = "show"

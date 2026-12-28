@@ -62,17 +62,23 @@ _CANCEL = re.compile(
 _NO_SPEECH = "NO_SPEECH"
 _PLAYBACK = {
     **dict.fromkeys(("pause", "pause music", "pause the music", "pause playback"), "media_pause"),
-    **dict.fromkeys(("play", "resume", "resume music", "resume playback", "play music"), "media_play"),
-    **dict.fromkeys(("skip", "skip this song", "next song", "next track", "skip track"), "media_next_track"),
+    **dict.fromkeys(
+        ("play", "resume", "resume music", "resume playback", "play music"), "media_play"
+    ),
+    **dict.fromkeys(
+        ("skip", "skip this song", "next song", "next track", "skip track"), "media_next_track"
+    ),
 }
 _CHATTER = re.compile(
     r"^(?:i (?:see|thought|was saying|was talking)\b|like (?:that|it's|i)\b|"
-    r"(?:that's|that is) (?:not fair|what i mean|what i meant)\b)", re.I
+    r"(?:that's|that is) (?:not fair|what i mean|what i meant)\b)",
+    re.I,
 )
 _CURRENT_SEARCH = re.compile(
     r"\b(?:today|tomorrow|tonight|next|upcoming|latest|current|currently|recent|"
     r"news|weather|forecast|scores?|standings|schedule|results|price|hours|"
-    r"search|look up|find out|when)\b", re.I
+    r"search|look up|find out|when)\b",
+    re.I,
 )
 _PROVIDER_ERROR = re.compile(
     r"^\s*(?:sorry[,\s]+)?(?:i (?:had|have|couldn.t|could not) (?:a problem|an error|"
@@ -93,9 +99,12 @@ def looks_like_request(text, language="en"):
     # classified by Gemini, which can return NO_SPEECH.
     if not language.lower().startswith("en"):
         return True
-    return not bool(_CHATTER.match(text) and not re.search(
-        r"\b(?:please|can you|could you|would you|tell me|help me|remind me)\b", text, re.I
-    ))
+    return not bool(
+        _CHATTER.match(text)
+        and not re.search(
+            r"\b(?:please|can you|could you|would you|tell me|help me|remind me)\b", text, re.I
+        )
+    )
 
 
 def playback_service(text):
@@ -208,15 +217,16 @@ class AssistSearchRouter(conversation.ConversationEntity):
             service
             and isinstance(player, str)
             and player.startswith("media_player.")
-            and playback_source_matches(
-                self.hass, user_input, options.get(CONF_PLAYBACK_DEVICE)
-            )
+            and playback_source_matches(self.hass, user_input, options.get(CONF_PLAYBACK_DEVICE))
         ):
             response = intent.IntentResponse(language=user_input.language)
             try:
                 await self.hass.services.async_call(
-                    "media_player", service, {"entity_id": player},
-                    blocking=True, context=user_input.context,
+                    "media_player",
+                    service,
+                    {"entity_id": player},
+                    blocking=True,
+                    context=user_input.context,
                 )
             except HomeAssistantError as err:
                 _LOGGER.warning("Playback command failed (%s)", type(err).__name__)
@@ -227,7 +237,8 @@ class AssistSearchRouter(conversation.ConversationEntity):
             else:
                 response.async_set_speech("")
             return conversation.ConversationResult(
-                response=response, conversation_id=user_input.conversation_id,
+                response=response,
+                conversation_id=user_input.conversation_id,
                 continue_conversation=False,
             )
         local = await conversation.async_converse(
