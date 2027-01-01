@@ -1,4 +1,4 @@
-pytest-homeassistant==2026.12.3
+pytest-homeassistant==2026.12.4
 gazetteer-matcher==1.2.0
 hassil==3.13.1
 home-assistant-intents==2026.12.1
