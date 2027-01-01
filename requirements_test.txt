@@ -1,7 +1,7 @@
 pytest-homeassistant==2026.12.3
 gazetteer-matcher==1.2.0
 hassil==3.13.1
-home-assistant-intents==2026.12.1
+home-assistant-intents==2026.12.28
 # The HA test fixture currently requires the older Bluetooth API.
 habluetooth==7.2.1
 ruff==0.17.8
